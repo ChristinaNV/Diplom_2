@@ -16,13 +16,15 @@ public class UserUpdateTest extends BaseTest {
 
     @After
     public void tearDown() {
-        userSteps.deleteUser(accessToken);
+        if (accessToken != null) {
+            userSteps.deleteUser(accessToken);
+        }
     }
 
     @Test
     @DisplayName("Изменение email с авторизацией")
     public void testUpdateEmailWithAuth() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
@@ -41,7 +43,7 @@ public class UserUpdateTest extends BaseTest {
     @Test
     @DisplayName("Изменение имени с авторизацией")
     public void testUpdateNameWithAuth() {
-        User user = new User(generateUniqueEmail(), "password123", "Original Name");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
@@ -60,7 +62,7 @@ public class UserUpdateTest extends BaseTest {
     @Test
     @DisplayName("Изменение пароля с авторизацией")
     public void testUpdatePasswordWithAuth() {
-        User user = new User(generateUniqueEmail(), "original123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
@@ -79,7 +81,7 @@ public class UserUpdateTest extends BaseTest {
     @Test
     @DisplayName("Изменение данных без авторизации")
     public void testUpdateUserWithoutAuth() {
-        User updatedUser = new User("unauthorized@test.ru", "password123", "Unauthorized User");
+        User updatedUser = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         Response response = userSteps.updateUserWithoutAuth(updatedUser);
 

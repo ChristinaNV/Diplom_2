@@ -1,11 +1,10 @@
 package api.steps;
 
+import api.models.OrderRequest;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 
@@ -15,25 +14,23 @@ public class OrderSteps {
 
     @Step("Создать заказ с авторизацией")
     public Response createOrderWithAuth(String accessToken, List<String> ingredients) {
-        Map<String, Object> requestBody = new HashMap<>();
-        requestBody.put("ingredients", ingredients);
+        OrderRequest orderRequest = new OrderRequest(ingredients);
 
         return given()
                 .header("Authorization", accessToken)
                 .contentType("application/json")
-                .body(requestBody)
+                .body(orderRequest) // Передаем объект напрямую
                 .when()
                 .post(ORDERS_URL);
     }
 
     @Step("Создать заказ без авторизации")
     public Response createOrderWithoutAuth(List<String> ingredients) {
-        Map<String, Object> requestBody = new HashMap<>();
-        requestBody.put("ingredients", ingredients);
+        OrderRequest orderRequest = new OrderRequest(ingredients);
 
         return given()
                 .contentType("application/json")
-                .body(requestBody)
+                .body(orderRequest) // Передаем объект напрямую
                 .when()
                 .post(ORDERS_URL);
     }
@@ -70,5 +67,4 @@ public class OrderSteps {
             return getOrdersWithoutAuth();
         }
     }
-
 }

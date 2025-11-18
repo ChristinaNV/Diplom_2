@@ -14,25 +14,20 @@ public class UserSteps {
 
     @Step("Создать пользователя")
     public Response createUser(User user) {
-        String userJson = String.format(
-                "{\"email\": \"%s\", \"password\": \"%s\", \"name\": \"%s\"}",
-                user.getEmail(), user.getPassword(), user.getName()
-        );
-
         return given()
                 .contentType("application/json")
-                .body(userJson)
+                .body(user) // Передаем объект напрямую
                 .when()
                 .post(CREATE_USER_URL);
     }
 
     @Step("Логин пользователя")
     public Response loginUser(String email, String password) {
-        String loginJson = String.format("{\"email\": \"%s\", \"password\": \"%s\"}", email, password);
+        User loginData = new User(email, password, null);
 
         return given()
                 .contentType("application/json")
-                .body(loginJson)
+                .body(loginData) // Передаем объект напрямую
                 .when()
                 .post(LOGIN_USER_URL);
     }
@@ -69,29 +64,19 @@ public class UserSteps {
 
     @Step("Обновить данные пользователя с авторизацией")
     public Response updateUser(String accessToken, User user) {
-        String userJson = String.format(
-                "{\"email\": \"%s\", \"password\": \"%s\", \"name\": \"%s\"}",
-                user.getEmail(), user.getPassword(), user.getName()
-        );
-
         return given()
                 .header("Authorization", accessToken)
                 .contentType("application/json")
-                .body(userJson)
+                .body(user) // Передаем объект напрямую
                 .when()
                 .patch(USER_URL);
     }
 
     @Step("Обновить данные пользователя без авторизации")
     public Response updateUserWithoutAuth(User user) {
-        String userJson = String.format(
-                "{\"email\": \"%s\", \"password\": \"%s\", \"name\": \"%s\"}",
-                user.getEmail(), user.getPassword(), user.getName()
-        );
-
         return given()
                 .contentType("application/json")
-                .body(userJson)
+                .body(user) // Передаем объект напрямую
                 .when()
                 .patch(USER_URL);
     }

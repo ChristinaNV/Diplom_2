@@ -23,7 +23,7 @@ public class OrderCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание заказа с авторизацией и с ингредиентами")
     public void testCreateOrderWithAuthAndIngredients() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
@@ -55,7 +55,7 @@ public class OrderCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание заказа с авторизацией без ингредиентов")
     public void testCreateOrderWithAuthWithoutIngredients() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
@@ -82,7 +82,7 @@ public class OrderCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание заказа с неверным хешем ингредиентов")
     public void testCreateOrderWithInvalidIngredientHash() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);

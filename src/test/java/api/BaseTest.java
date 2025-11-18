@@ -1,11 +1,12 @@
 package api;
 
+import com.github.javafaker.Faker;
 import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.filter.log.RequestLoggingFilter;
 import io.restassured.filter.log.ResponseLoggingFilter;
-import io.restassured.http.ContentType;
 import api.models.User;
+import io.restassured.response.Response;
 import org.junit.BeforeClass;
 import api.steps.OrderSteps;
 import api.steps.UserSteps;
@@ -24,10 +25,12 @@ public class BaseTest {
     protected static final String LOGIN_USER_URL = "/api/auth/login";
     protected static final String USER_URL = "/api/auth/user";
     protected static final String ORDERS_URL = "/api/orders";
+    protected static final String INGREDIENTS_URL = "/api/ingredients";
 
     // Экземпляры классов шагов для использования в тестах
     protected final UserSteps userSteps = new UserSteps();
     protected final OrderSteps orderSteps = new OrderSteps();
+    protected final Faker faker = new Faker();
 
     @BeforeClass
     public static void setUp() {
@@ -40,38 +43,24 @@ public class BaseTest {
     }
 
     /**
-     * Универсальный метод для получения access token
-     */
-    protected String getAccessToken(String email, String password) {
-        return given()
-                .contentType(ContentType.JSON)
-                .body(String.format("{\"email\": \"%s\", \"password\": \"%s\"}", email, password))
-                .when()
-                .post(LOGIN_USER_URL)
-                .then()
-                .extract()
-                .path("accessToken");
-    }
-
-    /**
-     * Универсальный метод для удаления пользователя
-     */
-    protected void deleteUser(String accessToken) {
-        if (accessToken != null && !accessToken.isEmpty()) {
-            given()
-                    .header("Authorization", accessToken)
-                    .when()
-                    .delete(USER_URL)
-                    .then()
-                    .statusCode(202);
-        }
-    }
-
-    /**
      * Генерация уникального email для тестов
      */
     protected String generateUniqueEmail() {
-        return "test_user_" + System.currentTimeMillis() + "@test.ru";
+        return faker.internet().emailAddress();
+    }
+
+    /**
+     * Генерация случайного имени
+     */
+    protected String generateRandomName() {
+        return faker.name().firstName();
+    }
+
+    /**
+     * Генерация случайного пароля
+     */
+    protected String generateRandomPassword() {
+        return faker.internet().password(8, 12, true, true, true);
     }
 
     /**
@@ -79,8 +68,8 @@ public class BaseTest {
      */
     protected Object[] createTestUser() {
         String email = generateUniqueEmail();
-        String password = "password123";
-        String name = "Test User";
+        String password = generateRandomPassword();
+        String name = generateRandomName();
 
         User user = new User(email, password, name);
 
@@ -91,10 +80,26 @@ public class BaseTest {
     }
 
     /**
-     * Получение валидных ингредиентов для тестов
+     * Получение валидных ингредиентов из API
      */
     protected List<String> getValidIngredients() {
-        return Arrays.asList("61c0c5a71d1f82001bdaaa6d", "61c0c5a71d1f82001bdaaa6f");
+        Response response = given()
+                .when()
+                .get(INGREDIENTS_URL);
+
+        List<String> ingredients = response.jsonPath().getList("data._id");
+        return ingredients.subList(0, Math.min(2, ingredients.size())); // Берем первые 2 ингредиента
+    }
+
+    /**
+     * Получение всех доступных ингредиентов
+     */
+    protected List<String> getAllIngredients() {
+        Response response = given()
+                .when()
+                .get(INGREDIENTS_URL);
+
+        return response.jsonPath().getList("data._id");
     }
 
     /**
@@ -115,14 +120,15 @@ public class BaseTest {
      * Получение одного валидного ингредиента для тестов
      */
     protected List<String> getSingleIngredient() {
-        return Collections.singletonList("61c0c5a71d1f82001bdaaa6d");
+        List<String> allIngredients = getAllIngredients();
+        return Collections.singletonList(allIngredients.get(0));
     }
 
     /**
      * Получение нескольких ингредиентов для тестов
      */
     protected List<String> getMultipleIngredients() {
-        return Arrays.asList("61c0c5a71d1f82001bdaaa6d", "61c0c5a71d1f82001bdaaa6f", "61c0c5a71d1f82001bdaaa72");
+        List<String> allIngredients = getAllIngredients();
+        return allIngredients.subList(0, Math.min(3, allIngredients.size()));
     }
-
 }

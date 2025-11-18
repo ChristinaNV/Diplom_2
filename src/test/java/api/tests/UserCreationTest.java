@@ -21,8 +21,7 @@ public class UserCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание уникального пользователя")
     public void testCreateUniqueUser() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
-
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
         Response response = userSteps.createUser(user);
 
         response.then()
@@ -39,7 +38,7 @@ public class UserCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя, который уже зарегистрирован")
     public void testCreateDuplicateUser() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         Response firstResponse = userSteps.createUser(user);
         accessToken = firstResponse.jsonPath().getString("accessToken");
@@ -55,7 +54,7 @@ public class UserCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя без email")
     public void testCreateUserWithoutEmail() {
-        User user = new User("", "password123", "Test User");
+        User user = new User("", generateRandomPassword(), generateRandomName());
 
         Response response = userSteps.createUser(user);
 
@@ -68,8 +67,7 @@ public class UserCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя без пароля")
     public void testCreateUserWithoutPassword() {
-        User user = new User(generateUniqueEmail(), "", "Test User");
-
+        User user = new User(generateUniqueEmail(), "", generateRandomName());
         Response response = userSteps.createUser(user);
 
         response.then()
@@ -81,7 +79,7 @@ public class UserCreationTest extends BaseTest {
     @Test
     @DisplayName("Создание пользователя без имени")
     public void testCreateUserWithoutName() {
-        User user = new User(generateUniqueEmail(), "password123", "");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), "");
 
         Response response = userSteps.createUser(user);
 

@@ -15,13 +15,15 @@ public class UserLoginTest extends BaseTest {
 
     @After
     public void tearDown() {
-        userSteps.deleteUser(accessToken);
+        if (accessToken != null) {
+            userSteps.deleteUser(accessToken);
+        }
     }
 
     @Test
     @DisplayName("Логин под существующим пользователем")
     public void testLoginWithExistingUser() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
@@ -51,7 +53,7 @@ public class UserLoginTest extends BaseTest {
     @Test
     @DisplayName("Логин с неверным паролем")
     public void testLoginWithWrongPassword() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);

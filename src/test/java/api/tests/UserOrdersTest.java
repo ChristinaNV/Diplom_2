@@ -15,13 +15,15 @@ public class UserOrdersTest extends BaseTest {
 
     @After
     public void tearDown() {
-        userSteps.deleteUser(accessToken);
+        if (accessToken != null) {
+            userSteps.deleteUser(accessToken);
+        }
     }
 
     @Test
     @DisplayName("Получение заказов авторизованного пользователя")
     public void testGetUserOrdersWithAuth() {
-        User user = new User(generateUniqueEmail(), "password123", "Test User");
+        User user = new User(generateUniqueEmail(), generateRandomPassword(), generateRandomName());
 
         userSteps.createUser(user);
         accessToken = userSteps.getAccessToken(user);
